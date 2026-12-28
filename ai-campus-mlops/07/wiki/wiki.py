@@ -17,7 +17,8 @@ while True:
         page = json.loads(line)
         time.sleep(page["t"] - before)
         before = page["t"]
-        PAGES.labels(str(page["bot"]).lower()).inc()
+        label = str(page["bot"]).lower()
+        PAGES.labels(label).inc()
         DELAY.observe(page["delay"])
         SIZE.observe(page["bytes"])
         MINUTES.set(page["t"] / 60)
