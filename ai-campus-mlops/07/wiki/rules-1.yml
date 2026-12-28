@@ -1,0 +1,8 @@
+groups:
+  - name: wiki
+    rules:
+      - alert: WikiDown
+        expr: up{job="wiki"} == 0
+        for: 30s
+        annotations:
+          summary: "wiki.py 가 30초째 답하지 않는다"

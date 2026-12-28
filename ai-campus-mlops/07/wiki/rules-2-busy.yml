@@ -1,0 +1,13 @@
+groups:
+  - name: wiki
+    rules:
+      - alert: WikiDown
+        expr: up{job="wiki"} == 0
+        for: 30s
+        annotations:
+          summary: "wiki.py 가 30초째 답하지 않는다"
+      - alert: WikiBusy
+        expr: sum(rate(wiki_pages_total[1m])) > 2.5
+        for: 30s
+        annotations:
+          summary: "새 문서가 1초에 {{ $value | printf \"%.1f\" }}건씩 생긴다"

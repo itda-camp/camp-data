@@ -1,0 +1,49 @@
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.0
+    command: >-
+      mlflow server --host=0.0.0.0 --port=5000 --workers=1
+      --backend-store-uri=sqlite:////data/mlflow.db
+      --artifacts-destination=/data/artifacts
+      --allowed-hosts=mlflow:5000,localhost:*,127.0.0.1:*
+    ports:
+      - "127.0.0.1:5500:5000"
+    volumes:
+      - mlflow-data:/data
+
+  taxi-web:
+    build: ./taxi-web
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    ports:
+      - "127.0.0.1:8000:8000"
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./rules.yml:/etc/prometheus/rules.yml
+      - prometheus-data:/prometheus
+
+  grafana:
+    image: grafana/grafana:13.2.7
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./grafana/datasources.yml:/etc/grafana/provisioning/datasources/datasources.yml
+      - grafana-data:/var/lib/grafana
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    ports:
+      - "127.0.0.1:9093:9093"
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml
+      - ./telegram_token:/etc/alertmanager/telegram_token
+
+volumes:
+  mlflow-data:
+  prometheus-data:
+  grafana-data:
