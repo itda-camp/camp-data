@@ -7,6 +7,7 @@ from prometheus_client import Counter, start_http_server
 PAGES = Counter("wiki_pages_total", "새로 생긴 문서 수")
 
 start_http_server(8001)
+print("Listening on http://127.0.0.1:8001/metrics")
 while True:
     before = 0
     for line in open("pages.jsonl", encoding="utf-8"):

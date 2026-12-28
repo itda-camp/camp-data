@@ -9,6 +9,7 @@ DELAY = Histogram("wiki_delay_seconds", "문서가 생긴 뒤 받기까지 걸�
 SIZE = Histogram("wiki_page_bytes", "새 문서의 크기(bytes)", buckets=range(1000, 11000, 1000))
 
 start_http_server(8001)
+print("Listening on http://127.0.0.1:8001/metrics")
 while True:
     before = 0
     for line in open("pages.jsonl", encoding="utf-8"):

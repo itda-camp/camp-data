@@ -1,7 +1,7 @@
 # /// script
 # dependencies = ["pandas==3.1.2", "prometheus-client==0.26.0"]
 # ///
-"""10초마다 최근 1분의 예측을 실제 값과 이어, MAE 를 8002 포트의 /metrics 에 내놓는다."""
+"""10초마다 최근 1분의 예측을 실제 값과 이어, MAE 를 8002 포트의 /metrics 로 제공한다."""
 import json
 import subprocess
 import time

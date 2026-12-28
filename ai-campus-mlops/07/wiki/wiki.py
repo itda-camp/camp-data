@@ -10,6 +10,7 @@ SIZE = Histogram("wiki_page_bytes", "새 문서의 크기(bytes)", buckets=range
 MINUTES = Gauge("wiki_record_minutes", "기록의 몇 분째를 읽고 있나")
 
 start_http_server(8001)
+print("Listening on http://127.0.0.1:8001/metrics")
 while True:
     before = 0
     for line in open("pages.jsonl", encoding="utf-8"):
