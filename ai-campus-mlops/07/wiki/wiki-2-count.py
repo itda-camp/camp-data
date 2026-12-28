@@ -3,7 +3,7 @@ import json
 import time
 
 count = 0
-last = time.time()
+last = time.time()  # 현재 timestamp (float 타입)
 while True:
     before = 0
     for line in open("pages.jsonl", encoding="utf-8"):
