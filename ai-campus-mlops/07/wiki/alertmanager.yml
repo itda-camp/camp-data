@@ -1,12 +1,18 @@
+global:
+  smtp_smarthost: smtp.naver.com:587
+  smtp_from: myid@naver.com
+  smtp_auth_username: myid@naver.com
+  smtp_auth_password_file: /etc/alertmanager/naver_password
+
 route:
-  receiver: telegram
+  receiver: mail
   group_by: [alertname]
   group_wait: 5s
   group_interval: 30s
   repeat_interval: 4h
 
 receivers:
-  - name: telegram
-    telegram_configs:
-      - bot_token_file: /etc/alertmanager/telegram_token
-        chat_id: 123456789
+  - name: mail
+    email_configs:
+      - to: myid@naver.com
+        send_resolved: true

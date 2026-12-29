@@ -41,7 +41,7 @@ services:
       - "127.0.0.1:9093:9093"
     volumes:
       - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml
-      - ./telegram_token:/etc/alertmanager/telegram_token
+      - ./naver_password:/etc/alertmanager/naver_password
 
 volumes:
   mlflow-data:
