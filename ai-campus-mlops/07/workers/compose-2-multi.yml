@@ -1,0 +1,13 @@
+services:
+  web:
+    image: taxi-monitor-taxi-web
+    command: gunicorn app_multi:app --bind 0.0.0.0:8000 --workers 4 --threads 8
+    working_dir: /lab
+    volumes:
+      - ./:/lab
+    ports:
+      - "127.0.0.1:8005:8000"
+    environment:
+      PROMETHEUS_MULTIPROC_DIR: /prom
+    tmpfs:
+      - /prom
