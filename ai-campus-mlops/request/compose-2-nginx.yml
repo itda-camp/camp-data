@@ -1,0 +1,17 @@
+services:
+  nginx:
+    image: nginx:1.30.9
+    volumes:
+      - ./nginx:/etc/nginx/conf.d:ro
+    ports:
+      - "127.0.0.1:8700:80"
+    depends_on: [web]
+  web:
+    build: .
+    image: request-lab:1
+    environment:
+      VERSION: blue
+      API_URL: http://api:8000
+  api:
+    image: request-lab:1
+    command: uvicorn api:app --host 0.0.0.0 --no-access-log
