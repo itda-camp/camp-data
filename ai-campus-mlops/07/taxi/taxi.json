@@ -148,7 +148,7 @@
         "kind": "Panel",
         "spec": {
           "id": 2,
-          "title": "걸린 시간 p95(초)",
+          "title": "예측에 걸린 시간 p95(초)",
           "description": "",
           "links": [],
           "data": {

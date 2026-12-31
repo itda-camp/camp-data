@@ -5,6 +5,7 @@
 import pandas as pd
 
 joined = pd.read_csv("joined.csv")
+joined = joined[joined["month_pred"] == "2020-02"]  # 2월 모델이 답한 것만
 joined["part"] = pd.cut(joined["hour"], [0, 6, 12, 18, 24], right=False)
 table = joined.pivot_table(index="part", columns="month_actual", values="diff", observed=True)
 print(table[["2020-02", "2020-04"]].round(2))

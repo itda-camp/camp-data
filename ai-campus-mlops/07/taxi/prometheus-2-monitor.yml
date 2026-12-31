@@ -14,6 +14,9 @@ scrape_configs:
   - job_name: taxi-web
     static_configs:
       - targets: ["taxi-web:8000"]
+  - job_name: nginx
+    static_configs:
+      - targets: ["nginx-exporter:4040"]
   - job_name: monitor
     static_configs:
       - targets: ["host.docker.internal:8002"]

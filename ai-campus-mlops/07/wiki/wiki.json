@@ -275,7 +275,7 @@
         "kind": "Panel",
         "spec": {
           "id": 3,
-          "title": "기록의 몇 분째",
+          "title": "마지막 문서의 지연 시간(초)",
           "description": "",
           "links": [],
           "data": {
@@ -294,7 +294,7 @@
                       },
                       "spec": {
                         "editorMode": "code",
-                        "expr": "wiki_record_minutes",
+                        "expr": "wiki_last_delay_seconds",
                         "legendFormat": "__auto",
                         "range": true
                       }

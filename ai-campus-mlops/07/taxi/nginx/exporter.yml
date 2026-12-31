@@ -1,0 +1,9 @@
+listen:
+  port: 4040
+
+namespaces:
+  - name: nginx
+    format: '$remote_addr [$time_local] "$request" $status $body_bytes_sent $request_time $upstream_response_time'
+    source:
+      files:
+        - /logs/access.log

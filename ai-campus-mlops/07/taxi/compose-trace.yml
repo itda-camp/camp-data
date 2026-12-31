@@ -1,0 +1,14 @@
+services:
+  jaeger:
+    image: jaegertracing/jaeger:2.23.0
+    ports:
+      - "127.0.0.1:16686:16686"
+
+  nginx:
+    volumes:
+      - ./nginx/nginx-trace.conf:/etc/nginx/nginx.conf
+
+  taxi-web:
+    environment:
+      OTEL_SERVICE_NAME: taxi-web
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318

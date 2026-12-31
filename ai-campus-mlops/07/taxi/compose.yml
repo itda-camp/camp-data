@@ -15,8 +15,21 @@ services:
     build: ./taxi-web
     environment:
       MLFLOW_TRACKING_URI: http://mlflow:5000
+
+  nginx:
+    image: nginx:1.30.9-otel
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8000:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf
+      - nginx-logs:/logs
+
+  nginx-exporter:
+    image: quay.io/martinhelmich/prometheus-nginxlog-exporter:v1.11.0
+    command: -config-file /etc/exporter.yml
+    volumes:
+      - ./nginx/exporter.yml:/etc/exporter.yml
+      - nginx-logs:/logs
 
   prometheus:
     image: prom/prometheus:v3.16.0
@@ -44,6 +57,7 @@ services:
       - ./naver_password:/etc/alertmanager/naver_password
 
 volumes:
+  nginx-logs:
   mlflow-data:
   prometheus-data:
   grafana-data:

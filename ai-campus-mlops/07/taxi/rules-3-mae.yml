@@ -1,0 +1,18 @@
+groups:
+  - name: taxi
+    rules:
+      - alert: TaxiDown
+        expr: up{job="taxi-web"} == 0
+        for: 30s
+        annotations:
+          summary: "taxi-web 이 30초째 답하지 않는다"
+      - alert: TaxiErrors
+        expr: sum(rate(nginx_http_response_count_total{status=~"5.."}[1m])) / sum(rate(nginx_http_response_count_total[1m])) > 0.05
+        for: 30s
+        annotations:
+          summary: "요청의 {{ $value | humanizePercentage }} 가 실패한다"
+      - alert: TaxiMaeHigh
+        expr: taxi_mae > 5
+        for: 30s
+        annotations:
+          summary: "예측이 평균 {{ $value | printf \"%.1f\" }}분 틀린다"
