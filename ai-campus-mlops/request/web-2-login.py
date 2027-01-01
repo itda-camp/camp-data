@@ -20,26 +20,26 @@ PAGE = """<h1 style="color:{v}">택시 소요 시간 — {v}</h1><p>{user} 로 �
 <pre id="out"></pre>"""
 
 
-def find_user(sid):
+async def find_user(sid):
     """cookie 의 세션 id 로 누구인지 찾는다. 없으면 None 이다."""
     return SESSIONS.get(sid)
 
 
 @app.get("/healthz")
-def healthz():
+async def healthz():
     """요청을 받을 수 있는지 답한다."""
     return {"ok": True}
 
 
 @app.get("/", response_class=HTMLResponse)
-def home(sid: str | None = Cookie(None)):
+async def home(sid: str | None = Cookie(None)):
     """로그인했으면 예측 화면을, 아니면 로그인 화면을 준다."""
-    user = find_user(sid)
+    user = await find_user(sid)
     return PAGE.format(v=VERSION, user=user) if user else LOGIN.format(v=VERSION)
 
 
 @app.post("/login")
-def login(user: str = Form(), password: str = Form()):
+async def login(user: str = Form(), password: str = Form()):
     """비밀번호가 맞으면 세션을 만들고 그 id 를 cookie 로 준다."""
     if user not in USERS or not secrets.compare_digest(USERS[user].encode(), password.encode()):
         raise HTTPException(401, "아이디나 비밀번호가 다르다")
@@ -51,13 +51,13 @@ def login(user: str = Form(), password: str = Form()):
 
 
 @app.get("/predict")
-def predict(request: Request, miles: float, sid: str | None = Cookie(None)):
+async def predict(request: Request, miles: float, sid: str | None = Cookie(None)):
     """로그인한 사람의 요청만 key 를 붙여 ML API 에 보낸다."""
-    user = find_user(sid)
+    user = await find_user(sid)
     rid = request.headers.get("x-request-id", "-")
     print(f"id={rid} from={request.client.host} user={user} miles={miles}", flush=True)
     if not user:
         raise HTTPException(401, "로그인이 필요하다")
-    r = httpx.get(f"{API_URL}/predict", params={"miles": miles}, headers={"X-Request-ID": rid, "X-API-Key": API_KEY})
-    r.raise_for_status()
-    return {"version": VERSION, "user": user, **r.json()}
+    async with httpx.AsyncClient(headers={"X-Request-ID": rid, "X-API-Key": API_KEY}) as client:
+        r = await client.get(f"{API_URL}/predict", params={"miles": miles})
+    return {"version": VERSION, "user": user, **r.raise_for_status().json()}

@@ -15,22 +15,22 @@ PAGE = """<h1 style="color:{v}">택시 소요 시간 — {v}</h1>
 
 
 @app.get("/healthz")
-def healthz():
+async def healthz():
     """요청을 받을 수 있는지 답한다."""
     return {"ok": True}
 
 
 @app.get("/", response_class=HTMLResponse)
-def home():
+async def home():
     """버튼 하나가 있는 화면을 준다."""
     return PAGE.format(v=VERSION)
 
 
 @app.get("/predict")
-def predict(request: Request, miles: float):
+async def predict(request: Request, miles: float):
     """ML API 에 물어 받은 답에 웹 서버의 버전을 붙인다."""
     rid = request.headers.get("x-request-id", "-")
     print(f"id={rid} from={request.client.host} miles={miles}", flush=True)
-    r = httpx.get(f"{API_URL}/predict", params={"miles": miles}, headers={"X-Request-ID": rid})
-    r.raise_for_status()
-    return {"version": VERSION, **r.json()}
+    async with httpx.AsyncClient(headers={"X-Request-ID": rid}) as client:
+        r = await client.get(f"{API_URL}/predict", params={"miles": miles})
+    return {"version": VERSION, **r.raise_for_status().json()}
