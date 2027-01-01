@@ -1,0 +1,14 @@
+services:
+  web:
+    build: .
+    image: taxi-sample:1
+    environment:
+      VERSION: blue
+      API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8800:8000"
+  api:
+    image: taxi-sample:1
+    command: uvicorn api:app --host 0.0.0.0 --no-access-log
+    ports:
+      - "127.0.0.1:8801:8000"
