@@ -7,7 +7,6 @@ from fastapi import Cookie, FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
 API_URL = os.environ["API_URL"]
-API_KEY = os.environ["API_KEY"]
 VERSION = os.environ["VERSION"]
 USERS = {"rider": "taxi1234"}  # 실습용. 실제로는 DB 에 비밀번호의 hash 를 둔다
 SESSIONS = {}  # 세션 id: 사용자
@@ -52,12 +51,12 @@ async def login(user: str = Form(), password: str = Form()):
 
 @app.get("/predict")
 async def predict(request: Request, miles: float, sid: str | None = Cookie(None)):
-    """로그인한 사람의 요청만 key 를 붙여 ML API 에 보낸다."""
+    """로그인한 사람의 요청만 ML API 에 보낸다."""
     user = await find_user(sid)
     rid = request.headers.get("x-request-id", "-")
     print(f"id={rid} from={request.client.host} user={user} miles={miles}", flush=True)
     if not user:
         raise HTTPException(401, "로그인이 필요하다")
-    async with httpx.AsyncClient(headers={"X-Request-ID": rid, "X-API-Key": API_KEY}) as client:
+    async with httpx.AsyncClient(headers={"X-Request-ID": rid}) as client:
         r = await client.get(f"{API_URL}/predict", params={"miles": miles})
     return {"version": VERSION, "user": user, **r.raise_for_status().json()}
